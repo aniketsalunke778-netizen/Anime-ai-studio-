@@ -1,188 +1,147 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Anime AI Studio</title>
+
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #100d1c;
-  color: white;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:#100d1c;color:white;
+ font-family:Arial,sans-serif
 }
-
-.container {
-  max-width: 700px;
-  margin: auto;
+.container{max-width:700px;margin:auto}
+h1{color:#b69aff;text-align:center}
+.card{
+ background:#211b32;padding:18px;
+ border-radius:14px;margin:18px 0;
+ border:1px solid #49376a
 }
-
-h1 { color: #b69aff; }
-
-.card {
-  background: #211b32;
-  padding: 18px;
-  border-radius: 14px;
-  margin: 18px 0;
-  border: 1px solid #49376a;
+textarea,input,select{
+ width:100%;padding:12px;margin:8px 0;
+ background:#100d1c;color:white;
+ border:1px solid #8061bd;border-radius:9px
 }
-
-textarea, input, select {
-  width: 100%;
-  padding: 12px;
-  margin-top: 8px;
-  background: #100d1c;
-  color: white;
-  border: 1px solid #8061bd;
-  border-radius: 9px;
-  font-size: 15px;
+textarea{height:150px;resize:vertical}
+button{
+ background:#8855eb;color:white;border:0;
+ padding:13px 18px;border-radius:9px;
+ margin:7px 4px 7px 0;font-weight:bold
 }
-
-textarea {
-  height: 130px;
-  resize: vertical;
+button.secondary{background:#49376a}
+.scene{
+ background:#302544;padding:14px;
+ border-radius:10px;margin:12px 0
 }
-
-button {
-  background: #8855e8;
-  color: white;
-  border: 0;
-  padding: 13px 18px;
-  border-radius: 9px;
-  margin: 10px 5px 0 0;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:active { opacity: .8; }
-
-.secondary { background: #49376a; }
-
-#result {
-  white-space: pre-wrap;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.small {
-  color: #b9abcF;
-  font-size: 13px;
-}
+.small{color:#b9abc7;font-size:13px}
+#result{white-space:pre-wrap;line-height:1.6}
 </style>
 </head>
 
 <body>
 <div class="container">
 
-<h1>⚡ Anime AI Studio</h1>
-<p class="small">Your personal anime creation workspace</p>
+<h1>🎬 Anime AI Studio</h1>
+<p style="text-align:center">Your Story. Your Anime.</p>
 
 <div class="card">
-<h2>🎬 Story Creator</h2>
+<h2>1. Enter Your Story</h2>
+<textarea id="script" placeholder="Paste your anime story here..."></textarea>
 
-<label>Enter your anime story</label>
-<textarea id="script"
-placeholder="Write your anime story here..."></textarea>
-
-<label>Anime Genre</label>
-<select id="genre">
-<option>Action</option>
-<option>Adventure</option>
-<option>Emotional</option>
-<option>Fantasy</option>
-<option>Comedy</option>
-<option>Romance</option>
+<label>Anime Style</label>
+<select id="style">
+<option>Japanese Anime</option>
+<option>Dark Anime</option>
+<option>Fantasy Anime</option>
+<option>Action Anime</option>
+<option>Emotional Anime</option>
 </select>
 
-<label>Main Character Name</label>
-<input id="character" placeholder="Enter character name">
-
-<button onclick="createScenes()">✨ Create Anime Scenes</button>
-<button class="secondary" onclick="clearAll()">Clear</button>
+<button onclick="createScenes()">Create Anime Scenes</button>
 </div>
 
 <div class="card">
-<h2>🎭 Character Details</h2>
-<p id="characterResult">Your character details will appear here.</p>
-<button onclick="createCharacter()">Create Character Profile</button>
+<h2>2. Generated Scenes</h2>
+<div id="result">Your scenes will appear here...</div>
+<button class="secondary" onclick="downloadStory()">Download Storyboard</button>
 </div>
-
-<div class="card">
-<h2>🎞️ Scene Generator</h2>
-<div id="result">Your anime scenes will appear here.</div>
-<button onclick="copyScenes()">📋 Copy Scenes</button>
-</div>
-
-<p class="small">
-Anime AI Studio v1.0 | Created for anime creators
-</p>
 
 </div>
 
 <script>
-function createScenes() {
-  let story = document.getElementById("script").value.trim();
-  let genre = document.getElementById("genre").value;
+let scenes=[];
 
-  if (!story) {
-    alert("Please enter your anime story!");
+function createScenes(){
+ const story=document.getElementById("script").value.trim();
+ const style=document.getElementById("style").value;
+ const result=document.getElementById("result");
+
+ if(!story){
+  alert("Please enter your story first!");
+  return;
+ }
+
+ scenes=story.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+
+ if(scenes.length===0){
+  alert("Please enter a valid story.");
+  return;
+ }
+
+ result.innerHTML="";
+
+ scenes.forEach((scene,index)=>{
+  const card=document.createElement("div");
+  card.className="scene";
+
+  const heading=document.createElement("h3");
+  heading.textContent="Scene "+(index+1);
+
+  const dialogue=document.createElement("p");
+  dialogue.textContent=scene;
+
+  const visual=document.createElement("p");
+  visual.textContent="🎨 Visual prompt: "+style+
+   " animation, cinematic background, characters acting out: "+scene;
+
+  const voice=document.createElement("button");
+  voice.textContent="🔊 Play Voice";
+
+  voice.onclick=()=>{
+   if(!("speechSynthesis" in window)){
+    alert("Voice playback is not supported in this browser.");
     return;
-  }
+   }
+   speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(scene);
+   utterance.lang="en-US";
+   speechSynthesis.speak(utterance);
+  };
 
-  let sentences = story.split(/[.!?]+/).filter(s => s.trim());
-
-  let output = "ANIME STORY: " + genre + "\n\n";
-
-  sentences.forEach((scene, index) => {
-    output += "🎬 Scene " + (index + 1) + "\n";
-    output += scene.trim() + "\n\n";
-  });
-
-  document.getElementById("result").innerText = output;
+  card.append(heading,dialogue,visual,voice);
+  result.appendChild(card);
+ });
 }
 
-function createCharacter() {
-  let name = document.getElementById("character").value.trim();
+function downloadStory(){
+ if(scenes.length===0){
+  alert("Create scenes first!");
+  return;
+ }
 
-  if (!name) {
-    alert("Enter your character name first!");
-    return;
-  }
+ const text=scenes.map((s,i)=>
+  "SCENE "+(i+1)+"\n"+s
+ ).join("\n\n");
 
-  document.getElementById("characterResult").innerText =
-    "Character Name: " + name +
-    "\nRole: Main Character" +
-    "\nGenre: " + document.getElementById("genre").value;
-}
-
-function copyScenes() {
-  let text = document.getElementById("result").innerText;
-
-  if (text === "Your anime scenes will appear here.") {
-    alert("Create scenes first!");
-    return;
-  }
-
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(text)
-      .then(() => alert("Scenes copied!"))
-      .catch(() => alert("Copy failed. Please select and copy the text manually."));
-  } else {
-    alert("Please select and copy the scenes manually.");
-  }
-}
-
-function clearAll() {
-  document.getElementById("script").value = "";
-  document.getElementById("character").value = "";
-  document.getElementById("result").innerText =
-    "Your anime scenes will appear here.";
-  document.getElementById("characterResult").innerText =
-    "Your character details will appear here.";
+ const file=new Blob([text],{type:"text/plain"});
+ const url=URL.createObjectURL(file);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="anime-storyboard.txt";
+ a.click();
+ URL.revokeObjectURL(url);
 }
 </script>
 
